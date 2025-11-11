@@ -1,0 +1,58 @@
+from fractions import Fraction
+import numpy as np
+
+def FracArray( m ):
+    Array = np.array( m, dtype = object )
+    return np.vectorize( Fraction )( Array )
+
+"""
+三个逻辑大师坐在一起，每人额头上写着一个自然数。三人都看不到自己的数，已知其中一个数等于另外两个数的和。主持人问甲：你知道自己的数是什么吗？甲说不知道。再问乙，乙也不知道。再问丙，丙也不知道。第二轮再问甲，甲还是不知道。再问乙，不知道。再问丙，丙说：我的数是 144。那么甲和乙的数是多少？
+
+用三元组 x, y, z 表示三个未知数 a, b, c 的关系为 ax + by + cz = 0。
+Rules 的三项初始等式为 a, b, c = 0，若其中任一个成立，则回答者应推知自己的数。每一次回答不知道，说明 Rules 中的等式都不成立，且能够推理出新的不等式并加入 Rules。
+Steps 是每个人回答时透露出的条件，即自己的数是否可能为另外两数的差。若不可能为差，就能获知自己的数。
+"""
+Rules = [FracArray( [1, 0, 0] ), FracArray( [0, 1, 0] ), FracArray( [0, 0, 1] )]
+
+Steps = [[FracArray( [1, 1, -1] ), FracArray( [-1, 1, -1] )],
+        [FracArray( [1, 1, -1] ), FracArray( [1, -1, -1] )],
+        [FracArray( [1, -1, -1] ), FracArray( [1, -1, 1] )]]
+        
+def Solve( m0, m1, pos ):
+    assert m1[pos] != 0
+    return m0 - ( m0[pos] / m1[pos] ) * m1
+
+def IsSame( a0, a1 ):
+    if a0.shape != a1.shape:
+        return False
+    a0, a1 = a0.flatten(), a1.flatten()
+    for i, x in enumerate( a0 ):
+        if x != 0:
+            a1 *= ( a1[i] / a0[i] )
+            return np.array_equal( a0, a1 )
+    return True
+    
+for j in range( 6 ):
+    RulesNum = len( Rules )
+    j %= 3
+    for r in Rules[:]:
+        for i in ( 0, 1 ):
+            NewRule = Solve( r, Steps[j][i], j )
+            if np.prod( NewRule[NewRule != 0] ) < 0 and not any( [IsSame( NewRule, ExitRule ) for ExitRule in Rules] ):
+                Rules.append( NewRule )
+                print( 'add', r, '=>', NewRule )
+
+for r in Rules[RulesNum:]:
+    r = r[:2]
+    assert all( [ri != 0 and ri.denominator == 1 for ri in r] )
+    r = [abs( ri.numerator ) for ri in r]
+    print( r[0],'a ==', r[1], 'b' )
+    if 144 % ( r[0] + r[1] ) == 0:
+        u = 144 / ( r[0] + r[1] )
+        for r0 in Rules[:RulesNum]:
+            if r0[0] * u * r[0] + r0[1] * u * r[1] + r0[2] * 144 == 0:
+                print( r0, 'no' )
+                break
+        else:
+            print( 'result:', u * r[0], u * r[1] )
+    
