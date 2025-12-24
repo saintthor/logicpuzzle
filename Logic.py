@@ -34,6 +34,7 @@ def IsSame( a0, a1 ):
     
 for j in range( 6 ):
     RulesNum = len( Rules )
+    print( 'Round', j )
     j %= 3
     for r in Rules[:]:
         for i in ( 0, 1 ):
@@ -42,17 +43,21 @@ for j in range( 6 ):
                 Rules.append( NewRule )
                 print( 'add', r, '=>', NewRule )
 
+SUM = 120
+ChkRules = Rules[:RulesNum]
+
 for r in Rules[RulesNum:]:
     r = r[:2]
     assert all( [ri != 0 and ri.denominator == 1 for ri in r] )
     r = [abs( ri.numerator ) for ri in r]
     print( r[0],'a ==', r[1], 'b' )
-    if 144 % ( r[0] + r[1] ) == 0:
-        u = 144 / ( r[0] + r[1] )
-        for r0 in Rules[:RulesNum]:
-            if r0[0] * u * r[0] + r0[1] * u * r[1] + r0[2] * 144 == 0:
-                print( r0, 'no' )
+    if SUM % ( r[0] + r[1] ) == 0:
+        u = SUM / ( r[0] + r[1] )
+        for r0 in ChkRules:
+            if ( r0[0] + r[0], r0[1] + r[1] ) == ( 0, 0 ) or ( r0[0] - r[0], r0[1] - r[1] ) == ( 0, 0 ): 
+            # if r0[0] * u * r[0] + r0[1] * u * r[1] + r0[2] * SUM == 0:
+                print( r0, '-- no' )
                 break
         else:
-            print( 'result:', u * r[0], u * r[1] )
+            print( 'result:', u * r[1], u * r[0] )
     
